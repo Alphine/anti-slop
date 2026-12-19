@@ -1,0 +1,22 @@
+<!doctype html>
+<!-- Valid patterns that a careless checker flags. uiProbe() must return {"width":360} at 360px. -->
+<html lang="id"><head><meta charset="utf-8"><title>Pembacaan meter</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{margin:0;padding:16px;font:16px sans-serif;background:#fff;color:#111}
+button,input[type=text],input[type=submit]{min-height:44px;min-width:44px}
+.scroll{overflow-x:auto} table{width:700px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+label.row{display:flex;min-height:44px;align-items:center}
+button:disabled{color:#bbb;background:#eee} .on{background:#134;color:#fff}
+#big{font-size:24px;color:#8a8a8a}
+</style></head><body>
+<h1>Pembacaan meter</h1><h2>Juni</h2><p id="big">Teks besar 3:1</p>
+<p>Lihat <a href="#r">riwayat</a> pelanggan.</p><span class="sr">Hanya pembaca layar</span>
+<label for="id">ID pelanggan</label><br><input id="id" type="text">
+<label class="row"><input type="checkbox"> Tandai selisih</label>
+<button aria-label="Tutup"><svg width="16" height="16" aria-hidden="true"></svg></button>
+<button class="on">Simpan</button><button disabled>Kirim</button><input type="submit">
+<img src="data:," alt="" width="40" height="40">
+<div class="scroll"><table><tr><th>Bulan</th><td>120 m³</td></tr></table></div>
+</body></html>
