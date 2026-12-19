@@ -9,7 +9,7 @@ button,input[type=text],input[type=submit]{min-height:44px;min-width:44px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 label.row{display:flex;min-height:44px;align-items:center}
 button:disabled{color:#bbb;background:#eee} .on{background:#134;color:#fff}
-#big{font-size:24px;color:#8a8a8a}
+.vote{display:block;width:44px;height:44px} .paren{color:#ccc} #big{font-size:24px;color:#8a8a8a}
 </style></head><body>
 <h1>Pembacaan meter</h1><h2>Juni</h2><p id="big">Teks besar 3:1</p>
 <p>Lihat <a href="#r">riwayat</a> pelanggan.</p><span class="sr">Hanya pembaca layar</span>
@@ -17,6 +17,7 @@ button:disabled{color:#bbb;background:#eee} .on{background:#134;color:#fff}
 <label class="row"><input type="checkbox"> Tandai selisih</label>
 <button aria-label="Tutup"><svg width="16" height="16" aria-hidden="true"></svg></button>
 <button class="on">Simpan</button><button disabled>Kirim</button><input type="submit">
+<a href="#up" class="vote"><span title="Dukung"></span></a><p class="paren">(<a href="#s">sumber</a>)</p>
 <img src="data:," alt="" width="40" height="40">
 <div class="scroll"><table><tr><th>Bulan</th><td>120 m³</td></tr></table></div>
 </body></html>

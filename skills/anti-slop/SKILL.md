@@ -31,7 +31,9 @@ Read the target's code and tokens, then probe the rendered page with `${CLAUDE_S
   `async (page) => { const out = []; for (const width of [360, 768, 1440]) { await page.setViewportSize({ width, height: 900 }); if (!out.length) await page.addScriptTag({ path: '<path>' }); out.push(await page.evaluate(() => uiProbe())); } return out; }`
 - **Other browser tool:** read the file, run it once per page load, then call `uiProbe()` again after each resize.
 
-Omitted keys found nothing. Confirm each hit in the code or on screen before reporting it. `contrastUnmeasured` text sits on an image, gradient or transparency: check by eye. `contrastAssumedWhite` means no background is declared. `signals` are style facts to judge, not defects. The probe cannot see focus, hover, iframes, shadow DOM, or siblings layered behind text. Take one screenshot per width you report on.
+If a content security policy blocks the script, use `page.addInitScript({ path })` and reload.
+
+Omitted keys found nothing. Confirm each hit in the code or on screen before reporting it. `contrastUnmeasured` text sits on an image, gradient or transparency: check by eye. `contrastAssumedWhite` means no background is declared. `crowded` targets likely fail WCAG spacing; other `under24px` targets pass but are hard to tap. `signals` are style facts to judge, not defects. The probe cannot see focus, hover, iframes, shadow DOM, or siblings layered behind text. Take one screenshot per width you report on.
 
 With only code or a screenshot, label behavioral claims as hypotheses.
 

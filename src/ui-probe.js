@@ -99,6 +99,7 @@ globalThis.uiProbe = () => {
     }
     if (el.closest(':disabled, [aria-disabled="true"]')) continue; // exempt in WCAG 1.4.3
     const bg = backdrop(el);
+    if (!/[\p{L}\p{N}]/u.test(text)) continue; // punctuation around a link
     if (!bg) { unmeasured.push(where(el)); continue; }
     const r = ratio(over(rgba(s.color), bg), bg);
     const large = size >= 24 || (size >= 18.66 && parseInt(s.fontWeight, 10) >= 700);
@@ -112,12 +113,12 @@ globalThis.uiProbe = () => {
     const ids = (el.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean);
     const fromIds = ids.map((id) => document.getElementById(id)?.textContent || '').join(' ');
     const labels = [...(el.labels || [])].map((l) => l.textContent).join(' ');
-    const inner = [...el.querySelectorAll('img[alt], [aria-label], svg title')]
-      .map((n) => n.getAttribute('alt') || n.getAttribute('aria-label') || n.textContent).join(' ');
+    const inner = [...el.querySelectorAll('img[alt], [aria-label], [title], svg title')]
+      .map((n) => n.getAttribute('alt') || n.getAttribute('aria-label') || n.getAttribute('title') || n.textContent).join(' ');
     const isField = el.matches('input, select, textarea');
     const value = el.matches('input[type=submit], input[type=reset], input[type=button]') ? el.value || el.type : '';
     const alt = el.matches('input[type=image]') ? el.alt : '';
-    return [fromIds, el.getAttribute('aria-label'), labels, isField ? '' : el.textContent, inner, value, alt, el.title]
+    return [fromIds, el.getAttribute('aria-label'), labels, isField ? '' : el.innerText ?? el.textContent, inner, value, alt, el.title]
       .map((t) => (t || '').trim()).find(Boolean) || '';
   };
   const unnamedControls = controls
@@ -128,11 +129,24 @@ globalThis.uiProbe = () => {
     const rects = [el, ...(el.labels || [])].filter(visible).map((n) => n.getBoundingClientRect());
     return { w: Math.max(...rects.map((r) => r.width)), h: Math.max(...rects.map((r) => r.height)) };
   };
-  const targets = controls
-    .filter((el) => !(el.localName === 'a' && cs(el).display === 'inline' && ownText(el.parentElement))) // links in a sentence
-    .map((el) => ({ at: where(el), ...targetSize(el) }));
-  const tooSmall = (n) => targets.filter((t) => t.w < n || t.h < n)
-    .map((t) => `${t.at} ${Math.round(t.w)}x${Math.round(t.h)}`);
+  const boxes = controls.map((el) => {
+    const r = el.getBoundingClientRect();
+    return { el, r, cx: r.x + r.width / 2, cy: r.y + r.height / 2, ...targetSize(el) };
+  });
+  const inSentence = ({ el }) => el.localName === 'a' && cs(el).display === 'inline' && ownText(el.parentElement);
+  const targets = boxes.filter((t) => !inSentence(t));
+  const isUnder = (n) => (t) => t.w < n || t.h < n;
+  // WCAG 2.5.8 spacing: a 24px circle on a small target must clear every neighbour.
+  const crowded = (t) => boxes.some((o) => {
+    if (o === t || o.el.contains(t.el) || t.el.contains(o.el)) return false;
+    if (isUnder(24)(o)) return Math.hypot(o.cx - t.cx, o.cy - t.cy) < 24;
+    const dx = Math.max(o.r.left - t.cx, 0, t.cx - o.r.right);
+    const dy = Math.max(o.r.top - t.cy, 0, t.cy - o.r.bottom);
+    return Math.hypot(dx, dy) < 12;
+  });
+  const small = targets.filter(isUnder(24)).map((t) => ({ t, tight: crowded(t) }))
+    .sort((a, b) => b.tight - a.tight)
+    .map(({ t, tight }) => `${where(t.el)} ${round(t.w)}x${round(t.h)}${tight ? ' crowded' : ''}`);
 
   const contained = (el) => {
     for (let e = el.parentElement; e && e !== document.body; e = e.parentElement) {
@@ -174,8 +188,8 @@ globalThis.uiProbe = () => {
     under12px: list(smallText),
     clipped: list(clippedText),
     unnamed: list(unnamedControls),
-    under24px: list(tooSmall(24)),
-    under44pxCount: tooSmall(44).length,
+    under24px: list(small),
+    under44pxCount: targets.filter(isUnder(44)).length,
     headingSkips: headings.filter((h, i) => i && h > headings[i - 1] + 1).length,
     imgNoAlt: list(all.filter((el) => el.localName === 'img' && !el.hasAttribute('alt')).map(where)),
     // Signals for the reviewer to judge against the brief, not defects.

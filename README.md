@@ -35,15 +35,32 @@ For one project only, copy the folder into that project's `.claude/skills/`. If 
 
 `ui-probe.min.js` measures the open page: contrast, sideways overflow, target size, unnamed controls, clipped and tiny text, heading order, missing alt, and a few style signals such as gradient text and nested panels. It only reads the page and sends nothing. You can also paste it into the DevTools console and call `uiProbe()`.
 
+## Test results
+
+v1.3, 2026-12-20, Edge via Playwright, compared with axe-core on live pages. Live pages change, so counts will drift.
+
+| Check | Result |
+| --- | --- |
+| `tests/broken.html` | Every planted defect reported |
+| `tests/clean.html` | No false reports |
+| Low contrast, 8 page and width combinations | 216 of 217 axe violations found, none that axe passes. The miss is a lone "\|" separator, skipped on purpose. |
+| Controls without a name, Wikipedia and Hacker News | 17 of 17 and 2 of 2 |
+| Crowded small targets, basyid.dev | 2 of 2. Elsewhere the probe reports more than axe, which applies more exemptions. |
+| Read-only | DOM, scroll, focus and storage unchanged, no network requests |
+| Strict content security policy | `addScriptTag` is blocked; `addInitScript` works |
+| Run time | 7 to 159 ms per page |
+
+Not tested: whether Claude produces better audits or designs with the skill than without it.
+
 ## Token cost
 
 Approximate counts from the `o200k_base` tokenizer. Claude's own tokenizer gives different numbers.
 
-| Part | v1.1 | v1.2 | Loaded |
+| Part | v1.1 | v1.3 | Loaded |
 | --- | --- | --- | --- |
-| SKILL.md | 2183 | 1396 | Every run |
+| SKILL.md | 2183 | 1443 | Every run |
 | compose.md | part of SKILL.md | 317 | New screens and redesigns |
-| Probe script | 2815, resent at each width | 2019, sent once per page load | Never with a Playwright code tool, which loads it by path |
+| Probe script | 2815, resent at each width | 2228, sent once per page load | Never with a Playwright code tool, which loads it by path |
 
 Probe results also omit empty checks and merge repeated hits.
 
@@ -52,7 +69,6 @@ Probe results also omit empty checks and merge repeated hits.
 - Audit mode is an instruction, not a permission lock. Use plan mode for a guarantee.
 - Without a browser tool, results come from code only.
 - Passing the probe is not WCAG conformance. Check focus, hover, iframes and shadow DOM by hand.
-- The probe is tested on the fixtures below. The skill's effect on design quality has not been benchmarked.
 
 ## Develop
 

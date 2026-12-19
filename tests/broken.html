@@ -1,7 +1,7 @@
 <!doctype html>
 <!-- Every defect is planted. At 360px uiProbe() must report exactly:
      missing lang, title; zoomBlocked; widerThanPage; overflow #wide; lowContrast #faint #alpha;
-     contrastUnmeasured #grad #overgrad; under12px #tiny; clipped #clip; unnamed #x #ph;
+     contrastUnmeasured #grad #overgrad; under12px #tiny; clipped #clip; unnamed #x #ghost #ph;
      under24px #x #ph; under44pxCount 2; headingSkips 1; imgNoAlt #pic;
      signals: gradientText #grad, backdropBlur #glass, nestedPanels #inner, emoji #rocket. -->
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, maximum-scale=1">
@@ -14,12 +14,13 @@ body{margin:0;font:16px sans-serif;background:#fff;color:#111}
 #x{width:18px;height:18px;padding:0;border:0;background:#111}
 .card{border:1px solid #888;border-radius:12px;padding:12px}
 #grad{background:linear-gradient(90deg,purple,blue);background-clip:text;color:transparent}
-#glass{backdrop-filter:blur(8px)}
+#ghost{display:block;width:60px;height:60px;background:#111} #glass{backdrop-filter:blur(8px)}
 </style></head><body>
 <h1 id="grad">Solusi masa depan</h1><h3 id="rocket">🚀 Fitur</h3>
 <p id="faint">Teks pudar</p><p id="alpha">Teks transparan</p><p id="overgrad">Di atas gradien</p>
 <p id="tiny">Label kecil</p><p id="clip">Nama pelanggan yang sangat panjang</p>
 <div id="wide"></div><button id="x"></button>
+<a id="ghost" href="#g"><span hidden>Nama tersembunyi</span></a>
 <input id="ph" placeholder="Email"><img id="pic" src="data:," width="40" height="40">
 <div class="card"><div class="card" id="inner">Kartu dalam kartu</div></div><div id="glass">Kaca</div>
 </body></html>
