@@ -73,13 +73,13 @@ After edits, repeat the same probe and screenshots, then check the primary path,
 
 Claim only what ran in this session; list the rest as unverified. For edits, report what the user will notice, why it helps, and check results.
 
-Audits list evidenced findings, ordered: blocks task, likely mistake, friction. No overall score; "no significant problem" is valid. Format:
+Audits list evidenced findings, ordered: blocks task, likely mistake, friction. No overall score; "no significant problem" is valid. Use this format, with every label translated into the user's language:
 
 ```text
-1. [Blocks task] Tombol Simpan keluar dari layar
-   Where:    /meter/input, 360 px, form terisi (MeterForm.tsx:88)
-   Evidence: .actions lewat tepi kanan 140 px; body overflow-x: hidden
-   Impact:   Petugas di HP tidak bisa menyimpan pembacaan
-   Fix:      flex-wrap pada .actions, hapus overflow-x di body
-   Confirm:  Di 320 dan 360 px, Simpan terlihat dan bisa ditekan
+1. [Menghambat tugas] Tombol Simpan keluar dari layar
+   Lokasi:     /meter/input, 360 px, form terisi (MeterForm.tsx:88)
+   Bukti:      .actions lewat tepi kanan 140 px; body overflow-x: hidden
+   Dampak:     Petugas di HP tidak bisa menyimpan pembacaan
+   Perbaikan:  flex-wrap pada .actions, hapus overflow-x di body
+   Konfirmasi: Di 320 dan 360 px, Simpan terlihat dan bisa ditekan
 ```

@@ -37,6 +37,8 @@ For one project only, copy the folder into that project's `.claude/skills/`. If 
 
 ## Test results
 
+### Probe
+
 v1.3, 2026-12-20, Edge via Playwright, compared with axe-core on live pages. Live pages change, so counts will drift.
 
 | Check | Result |
@@ -50,15 +52,33 @@ v1.3, 2026-12-20, Edge via Playwright, compared with axe-core on live pages. Liv
 | Strict content security policy | `addScriptTag` is blocked; `addInitScript` works |
 | Run time | 7 to 159 ms per page |
 
-Not tested: whether Claude produces better audits or designs with the skill than without it.
+### Audits with and without the skill
+
+2026-12-21, v1.3. Six Claude Opus 5.5 subagents audited the same small meter-reading app, three with the skill and three without, using the same task and tools. The app had 15 planted defects and 2 false-positive traps, and the scoring list was fixed before the runs.
+
+| Average of 3 runs | With skill | Without |
+| --- | --- | --- |
+| Planted defects found | 15 of 15 | 15 of 15 |
+| False positives | 0 | 0 |
+| Found an unplanned real bug | 3 of 3 runs | 3 of 3 runs |
+| Every finding says how to confirm the fix | 3 of 3 runs | 0 of 3 runs |
+| Checked 320 px | 3 of 3 runs | 0 of 3 runs |
+| Flagged the customer count as unsourced | 3 of 3 runs | 0 of 3 runs |
+| Report length | about 10,500 characters | about 7,600 characters |
+| Tokens | 81,957 | 75,159 |
+| Time | 103 s | 93 s |
+
+The skill did not find more problems. It made reports more uniform and easier to verify, for about 9% more tokens. The test was too easy to separate the two on detection, the sample is small, and the scorer knew which runs used the skill.
+
+Not tested: whether `design`, `build` and `polish` produce less generic interfaces, and other models.
 
 ## Token cost
 
 Approximate counts from the `o200k_base` tokenizer. Claude's own tokenizer gives different numbers.
 
-| Part | v1.1 | v1.3 | Loaded |
+| Part | v1.1 | v1.3.1 | Loaded |
 | --- | --- | --- | --- |
-| SKILL.md | 2183 | 1443 | Every run |
+| SKILL.md | 2183 | 1462 | Every run |
 | compose.md | part of SKILL.md | 317 | New screens and redesigns |
 | Probe script | 2815, resent at each width | 2228, sent once per page load | Never with a Playwright code tool, which loads it by path |
 
